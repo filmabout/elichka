@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7eee6">
+  <meta name="description" content="С Новым годом, Эличка ❤️">
+  <title>Для Элички ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7eee6;
+      --panel: rgba(255, 250, 245, .88);
+      --text: #59463f;
+      --muted: #9a8178;
+      --gold: #c58f78;
+      --line: rgba(180, 125, 108, .30);
+      --rose: #d8aaa0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 18% 8%, rgba(232, 190, 174, .52), transparent 34rem),
+        radial-gradient(ellipse at 88% 48%, rgba(214, 218, 198, .48), transparent 32rem),
+        radial-gradient(ellipse at 50% 100%, rgba(246, 213, 192, .55), transparent 38rem),
+        var(--bg);
+      font-family: "DM Sans", system-ui, sans-serif;
+      line-height: 1.85;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      z-index: -1;
+    }
+
+    .page {
+      width: min(860px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 68px 0 56px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: #b27b6c;
+      font-family: "DM Sans", sans-serif;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .24em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      color: #684f49;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2.7rem, 7vw, 5rem);
+      font-weight: 500;
+      line-height: 1.12;
+      text-align: center;
+      letter-spacing: -.035em;
+    }
+
+    .subtitle {
+      margin: 17px 0 38px;
+      color: #9a756c;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.12rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .video-frame {
+      position: relative;
+      overflow: hidden;
+      padding: 9px;
+      border: 1px solid rgba(180, 125, 108, .34);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,255,255,.72), rgba(232,190,174,.30));
+      box-shadow: 0 22px 65px rgba(112, 78, 64, .13), 0 0 45px rgba(210, 165, 146, .12);
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      max-height: 66vh;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border-radius: 13px;
+      background: #e8ddd4;
+    }
+
+    .video-note {
+      margin: 12px 4px 0;
+      color: #9a8178;
+      font-family: "DM Sans", sans-serif;
+      font-size: .78rem;
+      text-align: center;
+    }
+
+    .message {
+      position: relative;
+      margin-top: 42px;
+      padding: clamp(25px, 5vw, 48px);
+      border: 1px solid rgba(180, 125, 108, .20);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 18px 55px rgba(112, 78, 64, .09);
+      backdrop-filter: blur(12px);
+    }
+
+    .message::before {
+      content: "✦";
+      position: absolute;
+      top: -17px;
+      left: 50%;
+      padding: 0 14px;
+      color: #c58f78;
+      background: var(--bg);
+      font-size: 1.1rem;
+      transform: translateX(-50%);
+    }
+
+    .message p {
+      margin: 0 0 1.45em;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+      line-height: 1.9;
+    }
+
+    .message p:last-child { margin-bottom: 0; }
+
+    .ps {
+      margin: 24px 5px 0;
+      padding: 20px 24px;
+      border-left: 2px solid #c58f78;
+      border-radius: 0 12px 12px 0;
+      background: rgba(255, 250, 245, .48);
+      color: #896c63;
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    .heart {
+      margin-top: 34px;
+      color: #c58f78;
+      font-size: 1.5rem;
+      text-align: center;
+      letter-spacing: .35em;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: rgba(137,108,99,.68);
+      font-family: "DM Sans", sans-serif;
+      font-size: .7rem;
+      letter-spacing: .12em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 600px) {
+      .page { width: min(100% - 24px, 860px); padding-top: 42px; }
+      .subtitle { margin-bottom: 27px; }
+      .video-frame { padding: 5px; border-radius: 13px; }
+      video { aspect-ratio: 4 / 3; }
+      .message { margin-top: 34px; padding: 27px 22px; }
+      .ps { margin-right: 0; margin-left: 0; padding: 17px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <p class="eyebrow">A little message for you</p>
+      <h1>Для Элички</h1>
+      <p class="subtitle">С Новым годом, моя хорошая ❤️</p>
+    </header>
+
+    <section class="video-frame" aria-label="Видео с музыкантом">
+      <video controls playsinline preload="metadata">
+        <source src="morusque.mp4" type="video/mp4">
+        Ваш браузер не поддерживает воспроизведение видео.
+      </video>
+      <p class="video-note">Включи видео, чтобы услышать музыку</p>
+    </section>
+
+    <article class="message">
+      <p>Эличка, я счастлив, что однажды мы встретились. Я считаю, что у тебя очень интересная личность, заслуживающая того, чтобы изучать её, открывать для себя новые грани и узнавать тебя всё глубже. Ты очень хороший человек, а ещё ты самая красивая в мире. Мне с тобой интересно, и, пожалуй, в первую очередь потому, что ты единственный человек, рядом с которым я чувствую, что могу рассчитывать на настоящее понимание. И всё это в тебе сочетается совершенно неповторимым образом. Ты действительно заслуживаешь того, чтобы тебя ценили, любили и берегли.</p>
+
+      <p>Мне искренне плохо, когда я понимаю, что плохо тебе. Мне небезразлично, что ты думаешь, что чувствуешь и что с тобой происходит. Ты, пожалуй, единственный человек, настолько близкий мне. Я очень тебя люблю, горжусь тобой и очень рад, что сейчас нахожусь рядом, потому что ты делаешь меня счастливее.</p>
+
+      <p>С Новым годом! Я искренне надеюсь и желаю тебе исполнения всех твоих желаний и планов, даже самых амбициозных. Хочу, чтобы с каждым годом твоя жизнь становилась только лучше, чтобы ты становилась счастливее и чтобы у тебя было всё больше поводов радоваться. А я готов быть рядом с тобой на этом пути, поддерживать тебя, помогать и делать всё, что в моих силах, потому что мы с тобой в одной команде.</p>
+
+      <p>Я очень тебя люблю. И ещё раз с праздником! ❤️</p>
+    </article>
+
+    <aside class="ps">
+      P.S.<br>
+      Я не знаю кринж ли, но это похуй, главное искренне и как по мне очень уж ахуенно😁
+    </aside>
+
+    <div class="heart" aria-hidden="true">♥ ♥ ♥</div>
+    <footer>Made with love</footer>
+  </main>
+</body>
+</html>
