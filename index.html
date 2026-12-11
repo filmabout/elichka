@@ -160,6 +160,28 @@
       background: rgba(255,252,246,.76);
       box-shadow: 0 24px 70px rgba(93,64,46,.10), inset 0 0 60px rgba(218,194,163,.10);
     }
+    main { overflow-x: clip; }
+    .snowfall {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(50% - 50vw);
+      width: 100vw;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .snowflake {
+      position: absolute;
+      top: -24px;
+      display: block;
+      line-height: 0;
+      animation: letter-snowfall var(--fall-duration) linear var(--fall-delay) infinite;
+    }
+    .letter-wrap > :not(.snowfall) {
+      position: relative;
+      z-index: 1;
+    }
     .letter::before, .letter::after {
       content: "";
       position: absolute;
@@ -229,6 +251,76 @@
     }
     .cat-signoff svg { width: 86px; height: 67px; flex: 0 0 auto; }
     .cat-signoff span { font-family: "Caveat", cursive; font-size: 1.45rem; line-height: 1.1; }
+    .chat {
+      --slide-w: min(88%, 500px);
+      --chat-gap: 14px;
+      margin: 0 0 clamp(52px, 8vw, 84px);
+    }
+    .chat-track {
+      position: relative;
+      display: flex;
+      gap: var(--chat-gap);
+      padding: 10px 0 28px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      cursor: grab;
+      transition: opacity .45s ease;
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    }
+    .chat-track::-webkit-scrollbar { display: none; }
+    .chat-track:focus-visible { outline: 2px solid var(--copper); outline-offset: -2px; }
+    .chat-track.is-dragging { cursor: grabbing; user-select: none; }
+    .chat-track::before, .chat-track::after {
+      content: "";
+      flex: 0 0 calc((100% - var(--slide-w)) / 2 - var(--chat-gap));
+    }
+    .chat-slide {
+      flex: 0 0 var(--slide-w);
+      display: flex;
+      align-items: center;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    .bubble {
+      width: 100%;
+      padding: 16px 20px 13px;
+      border: 1px solid rgba(189,128,98,.32);
+      border-radius: 22px 22px 22px 6px;
+      background: linear-gradient(180deg, #f7e4d8, #f0d6c8);
+      box-shadow: 0 14px 34px rgba(93,64,46,.10);
+      color: var(--ink);
+      opacity: .5;
+      transform: scale(.94);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+    .chat-slide.is-active .bubble { opacity: 1; transform: none; }
+    .bubble-name {
+      margin: 0 0 6px;
+      color: #94593f;
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+    .bubble-text {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    .bubble-time {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .7rem;
+      letter-spacing: .05em;
+      line-height: 1.4;
+      text-align: right;
+    }
     footer {
       padding: 0 18px 34px;
       color: rgba(137,108,99,.67);
@@ -238,6 +330,10 @@
       text-transform: uppercase;
     }
     @keyframes arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes letter-snowfall {
+      from { transform: translate3d(0, -14px, 0) rotate(0deg); }
+      to { transform: translate3d(var(--fall-drift), var(--fall-distance), 0) rotate(var(--fall-rotation)); }
+    }
     @media (max-width: 600px) {
       .hero { min-height: 88svh; }
       .hero video { object-position: 55% center; }
@@ -257,6 +353,7 @@
       html { scroll-behavior: auto; }
       .hero-copy { animation: none; }
       .open-letter { transition: none; }
+      .snowflake { animation: none !important; }
     }
   </style>
 </head>
@@ -278,6 +375,10 @@
     </section>
 
     <section class="letter-wrap" id="letter" aria-label="Письмо для Элички">
+      <section class="chat" id="chat" role="region" aria-roledescription="carousel" aria-label="Сообщения от Антона">
+        <div class="chat-track" tabindex="0"></div>
+      </section>
+
       <p class="letter-label">Несколько слов от сердца</p>
       <article class="letter">
         <p>Эличка, я счастлив, что однажды мы встретились. Я считаю, что у тебя очень интересная личность, заслуживающая того, чтобы изучать её, открывать для себя новые грани и узнавать тебя всё глубже. Ты очень хороший человек, а ещё ты самая красивая в мире. Мне с тобой интересно, и, пожалуй, в первую очередь потому, что ты единственный человек, рядом с которым я чувствую, что могу рассчитывать на настоящее понимание. И всё это в тебе сочетается совершенно неповторимым образом. Ты действительно заслуживаешь того, чтобы тебя ценили, любили и берегли.</p>
@@ -317,6 +418,459 @@
       soundToggle.setAttribute("aria-pressed", String(!video.muted));
       soundToggle.textContent = video.muted ? "Включить звук ♫" : "Выключить звук ♫";
     });
+  </script>
+  <script>
+    (() => {
+      const letter = document.getElementById("letter");
+      if (!letter) return;
+
+      const layer = document.createElement("div");
+      layer.className = "snowfall";
+      layer.setAttribute("aria-hidden", "true");
+      letter.prepend(layer);
+
+      // Six-armed snowflake: one arm with two side branches, rotated 6 times.
+      const arm = '<path d="M0 0V-9M0 -5.5L-3 -8.3M0 -5.5L3 -8.3M0 -2.8L-2 -4.6M0 -2.8L2 -4.6"/>';
+      const SNOWFLAKE_SVG = '<svg viewBox="-10 -10 20 20" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">' +
+        [0, 60, 120, 180, 240, 300].map(a => `<g transform="rotate(${a})">${arm}</g>`).join("") +
+        '</svg>';
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const createSnow = () => {
+        const width = layer.clientWidth;
+        const height = letter.clientHeight;
+        if (!width || !height) return;
+        layer.replaceChildren();
+
+        const area = width * height;
+        const count = Math.min(80, Math.max(12, Math.round(area / 24000 * (0.6 + Math.random() * 0.9))));
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement("span");
+          const duration = 14 + Math.random() * 14;
+          const size = 10 + Math.random() * 16;
+          flake.className = "snowflake";
+          flake.innerHTML = SNOWFLAKE_SVG;
+          flake.style.left = `${Math.random() * 100}%`;
+          flake.style.width = flake.style.height = `${size}px`;
+          flake.style.color = Math.random() < 0.6 ? "#c4b09a" : "#ffffff";
+          flake.style.opacity = `${0.22 + Math.random() * 0.2}`;
+          flake.style.setProperty("--fall-duration", `${duration}s`);
+          flake.style.setProperty("--fall-delay", `-${Math.random() * duration}s`);
+          flake.style.setProperty("--fall-distance", `${height + 28}px`);
+          flake.style.setProperty("--fall-drift", `${-13 + Math.random() * 26}px`);
+          flake.style.setProperty("--fall-rotation", `${-120 + Math.random() * 240}deg`);
+          if (reducedMotion.matches) {
+            flake.style.top = `${Math.random() * 100}%`;
+            flake.style.animation = "none";
+          }
+          layer.append(flake);
+        }
+      };
+
+      if ("ResizeObserver" in window) new ResizeObserver(createSnow).observe(letter);
+      else window.addEventListener("resize", createSnow, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(createSnow);
+      else createSnow();
+    })();
+  </script>
+  <script>
+    (() => {
+      const MESSAGES = [
+  [
+    "2026-10-01T09:27:58",
+    "Эличка, люблю тебя!"
+  ],
+  [
+    "2026-10-09T20:40:49",
+    "Ты красивая)"
+  ],
+  [
+    "2026-10-11T21:44:15",
+    "Так-то засыпать и просыпаться без тебя и в правду гораздо хуже)"
+  ],
+  [
+    "2026-10-12T22:00:45",
+    "Моя хорошая"
+  ],
+  [
+    "2026-10-16T22:10:20",
+    "Эличка, спокойной ночи! Не грусти пожалуйста, ты всегда можешь мне написать/позвонить и для этого не нужно и повода. Мне с тобой и просто вместе помолчать приятно(хотя по видеосвязи это наверное смотрелось бы забавно😆)"
+  ],
+  [
+    "2026-10-19T20:12:42",
+    "Капец, какая же ты красивая)"
+  ],
+  [
+    "2026-10-22T00:29:36",
+    "Очень люблю тебя!"
+  ],
+  [
+    "2026-10-22T23:03:24",
+    "Это до боли знакомое ощущение.  Ты умная, поэтому по-любому со всем справишься, к тому же я всегда готов помочь, подстраховать и поддержать. Иногда не стоит пытаться решить проблемы, которые невозможно решить заранее"
+  ],
+  [
+    "2026-10-23T14:01:30",
+    "Люблю тебя❤️"
+  ],
+  [
+    "2026-10-23T17:41:08",
+    "Какая же ты хорошая, я не могу просто😩\nХочу тебя обнять"
+  ],
+  [
+    "2026-10-26T11:01:55",
+    "Люблю тебя!❤️‍🔥"
+  ],
+  [
+    "2026-10-26T16:00:22",
+    "Очень тебя люблю! Рад что относительно скоро увидимся"
+  ],
+  [
+    "2026-10-29T07:56:45",
+    "Спасибо большое! Я это очень ценю"
+  ],
+  [
+    "2026-10-29T21:44:39",
+    "Видел новые посты в инстаграм. Ты очень красивая!)"
+  ],
+  [
+    "2026-10-29T21:52:32",
+    "Поэтому просто сильно люблю)\n❤️"
+  ],
+  [
+    "2026-10-29T21:56:05",
+    "Я это очень ценю. Эти чувства взаимны❤️"
+  ],
+  [
+    "2026-10-29T22:11:05",
+    "Спасибо большое!\nСпокойной ночи моя любимая! ❤️"
+  ],
+  [
+    "2026-10-31T13:41:17",
+    "Я тебя очень люблю и не хотел бы терять. Это всё."
+  ],
+  [
+    "2026-11-03T03:11:35",
+    "Спокойной ночи моя любимая❤️"
+  ],
+  [
+    "2026-11-05T23:46:16",
+    "Спокойной ночи моя хорошая❤️"
+  ],
+  [
+    "2026-11-08T22:50:49",
+    "Я тебя очень люблю, моя кошечка! Ты самая лучшая на свете."
+  ],
+  [
+    "2026-11-10T16:39:13",
+    "Я, если честно, сегодня весь день думаю о том какая ты ахуенная)"
+  ],
+  [
+    "2026-11-10T22:30:20",
+    "Я тебя тоже очень сильно люблю! Иногда не достает вокабуляра чтобы выразить чувства в достаточной мере. Ты чудесная девушка и я тебя считаю самой лучшей во всех отношениях"
+  ],
+  [
+    "2026-11-12T10:20:10",
+    "Понял. Без проблем.\nГлавное выздоравливай моя хорошая. Надеюсь не сильно плохо. Очень тебя люблю!"
+  ],
+  [
+    "2026-11-12T10:42:11",
+    "Эличка, переживаю за тебя любимая. Держи в курсе"
+  ],
+  [
+    "2026-11-15T18:52:33",
+    "Ты очень красивая"
+  ],
+  [
+    "2026-11-15T19:56:25",
+    "Ты самая лучшая"
+  ],
+  [
+    "2026-11-17T02:08:43",
+    "Очень тебя люблю"
+  ],
+  [
+    "2026-11-18T02:20:10",
+    "Люблю тебя❤️"
+  ],
+  [
+    "2026-11-18T13:01:34",
+    "Я тебя люблю моя хорошая!"
+  ],
+  [
+    "2026-11-18T21:52:15",
+    "Капец. Что-то я по тебе прям сильно скучаю"
+  ],
+  [
+    "2026-11-18T22:25:56",
+    "Нет. Ты молодая и красивая)"
+  ],
+  [
+    "2026-11-18T23:10:47",
+    "Спокойной ночи моя хорошая❤️"
+  ],
+  [
+    "2026-11-20T00:37:19",
+    "Стикера на такой случай у меня не нашлось. Безумно красивая❤️"
+  ],
+  [
+    "2026-11-20T09:45:28",
+    "Люблю тебя!"
+  ],
+  [
+    "2026-11-20T17:51:28",
+    "Красивая"
+  ],
+  [
+    "2026-11-21T02:50:40",
+    "Эличка, родная, я тебя тоже очень люблю"
+  ],
+  [
+    "2026-11-21T02:55:48",
+    "Спокойной ночи любимая❤️"
+  ],
+  [
+    "2026-11-21T13:12:01",
+    "Моя хорошая, очень тебя люблю❤️"
+  ],
+  [
+    "2026-11-22T00:32:43",
+    "Я по тебе тоже очень сильно соскучился. Я безумно тебя люблю моя девочка❤️"
+  ],
+  [
+    "2026-11-22T16:29:25",
+    "очень хочу тебя обнять"
+  ],
+  [
+    "2026-11-30T18:24:43",
+    "Я тебя очень сильно люблю! Ты уехала и у меня ощущение будто я от приятного сна проснулся в реальность."
+  ],
+  [
+    "2026-12-03T00:40:21",
+    "Хуёвенько без тебя, между прочим)"
+  ],
+  [
+    "2026-12-04T03:23:26",
+    "Спокойной ночи любимая❤️"
+  ],
+  [
+    "2026-12-04T03:44:28",
+    "Забавно если ты как по команде уснула)\nТы самая лучшая! Хорошо отдохнуть!"
+  ],
+  [
+    "2026-12-05T12:56:54",
+    "Эличка, родная, я тебя безумно сильно люблю. Надеюсь у тебя всё хорошо"
+  ],
+  [
+    "2026-12-08T02:44:48",
+    "Безоговорочно самая красивая из всех представителей человеческого рода. Мне повезло, что ты моя)\n❤️"
+  ],
+  [
+    "2026-12-08T20:45:47",
+    "Очень тебя люблю и хочу порадовать, поэтому меня просто разрывает от того что нужно ждать ещё 22 дня до нг"
+  ],
+  [
+    "2026-12-08T23:07:45",
+    "Я хочу видеть тебя рядом с собой.\nОчень сильно тебя люблю и надеюсь хоть немножко смог поддержать."
+  ],
+  [
+    "2026-12-08T23:16:10",
+    "Спокойной ночи моя дорогая❤️"
+  ],
+  [
+    "2026-12-08T23:27:45",
+    "Я очень тобой дорожу. Ты очень хорошая и точно заслуживаешь того, чтобы тебя ценили, любили и берегли."
+  ],
+  [
+    "2026-12-10T19:20:23",
+    "Я скучаю по тебе"
+  ],
+  [
+    "2026-12-11T00:40:22",
+    "Люблю тебя!"
+  ],
+  [
+    "2026-12-11 8:50:00",
+    "Эличка, ты самая лучшая, самая красивая и заслуживаешь всего наилучшего в этой жизни. Ты моё счастье❤️"
+  ]
+];
+      const SENDER = "Антон";
+      const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+
+      const root = document.getElementById("chat");
+      if (!root || !MESSAGES.length) return;
+      const track = root.querySelector(".chat-track");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const auto = !reduceMotion.matches;
+      const IDLE_AFTER_TOUCH = 7000;
+      const SWIPE_MS = 1600;
+
+      const formatWhen = (s) => {
+        const m = /^(\d{4})-(\d{1,2})-(\d{1,2})[T ](\d{1,2}):(\d{2})/.exec(s);
+        if (!m) return s;
+        return `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]} · ${m[4].padStart(2, "0")}:${m[5]}`;
+      };
+      const make = (tag, cls, text) => {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = text;
+        return node;
+      };
+
+      const slides = MESSAGES.map(([when, text]) => {
+        const slide = document.createElement("div");
+        slide.className = "chat-slide";
+        slide.setAttribute("role", "group");
+        slide.setAttribute("aria-roledescription", "слайд");
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.append(make("p", "bubble-name", SENDER), make("p", "bubble-text", text), make("p", "bubble-time", formatWhen(when)));
+        slide.append(bubble);
+        track.append(slide);
+        return slide;
+      });
+
+      let index = -1, anim = null, timer = 0, dragging = false, visible = true;
+
+      const targetLeft = (i) => slides[i].offsetLeft - (track.clientWidth - slides[i].offsetWidth) / 2;
+      const nearest = () => {
+        const center = track.scrollLeft + track.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        slides.forEach((s, i) => {
+          const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - center);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return best;
+      };
+      const setActive = (i) => {
+        if (i === index) return;
+        if (slides[index]) slides[index].classList.remove("is-active");
+        index = i;
+        slides[i].classList.add("is-active");
+      };
+
+      const stopAnim = () => {
+        if (anim) cancelAnimationFrame(anim.raf);
+        anim = null;
+        track.style.scrollSnapType = "";
+      };
+      const animateTo = (left, duration) => {
+        stopAnim();
+        if (reduceMotion.matches || duration <= 0) { track.scrollLeft = left; return; }
+        const from = track.scrollLeft, delta = left - from;
+        const state = { raf: 0 };
+        const t0 = performance.now();
+        const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        anim = state;
+        track.style.scrollSnapType = "none";
+        const step = (now) => {
+          if (anim !== state) return;
+          const t = Math.min(1, (now - t0) / duration);
+          track.scrollLeft = from + delta * ease(t);
+          if (t < 1) state.raf = requestAnimationFrame(step);
+          else { anim = null; track.style.scrollSnapType = ""; }
+        };
+        state.raf = requestAnimationFrame(step);
+      };
+      const goTo = (i, duration) => {
+        const next = Math.max(0, Math.min(slides.length - 1, i));
+        animateTo(targetLeft(next), duration);
+      };
+
+      // Reading time grows with the message length.
+      const dwellFor = (i) => Math.min(10000, 3800 + MESSAGES[i][1].length * 55);
+
+      const schedule = (delay) => {
+        clearTimeout(timer);
+        if (auto) timer = setTimeout(tick, delay);
+      };
+      const loopToStart = () => {
+        track.style.opacity = "0";
+        setTimeout(() => {
+          stopAnim();
+          track.style.scrollSnapType = "none";
+          track.scrollLeft = targetLeft(0);
+          track.style.scrollSnapType = "";
+          setActive(0);
+          track.style.opacity = "";
+          schedule(dwellFor(0));
+        }, 480);
+      };
+      function tick() {
+        if (document.hidden || !visible || dragging) return schedule(1000);
+        if (index >= slides.length - 1) return loopToStart();
+        const next = index + 1;
+        goTo(next, SWIPE_MS);
+        schedule(SWIPE_MS + dwellFor(next));
+      }
+      const userActive = () => { stopAnim(); schedule(IDLE_AFTER_TOUCH); };
+
+      // Keep the active bubble in sync while scrolling.
+      let ticking = false;
+      track.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; setActive(nearest()); });
+      }, { passive: true });
+
+      track.addEventListener("touchstart", userActive, { passive: true });
+      track.addEventListener("wheel", (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) userActive();
+      }, { passive: true });
+      track.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        stopAnim();
+        goTo(index + (e.key === "ArrowRight" ? 1 : -1), 600);
+        schedule(IDLE_AFTER_TOUCH);
+      });
+
+      // Mouse dragging (touch scrolls natively).
+      let startX = 0, startLeft = 0, startIndex = 0;
+      track.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        userActive();
+        dragging = true;
+        startX = e.clientX;
+        startLeft = track.scrollLeft;
+        startIndex = index;
+        track.style.scrollSnapType = "none";
+        track.classList.add("is-dragging");
+        track.setPointerCapture(e.pointerId);
+      });
+      track.addEventListener("pointermove", (e) => {
+        if (dragging) track.scrollLeft = startLeft - (e.clientX - startX);
+      });
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        track.classList.remove("is-dragging");
+        const dx = e.clientX - startX;
+        let target = nearest();
+        if (Math.abs(dx) > 50 && target === startIndex) target += dx < 0 ? 1 : -1;
+        goTo(target, 500);
+        schedule(IDLE_AFTER_TOUCH);
+      };
+      track.addEventListener("pointerup", endDrag);
+      track.addEventListener("pointercancel", endDrag);
+
+      window.addEventListener("resize", () => {
+        stopAnim();
+        track.style.scrollSnapType = "none";
+        track.scrollLeft = targetLeft(index);
+        track.style.scrollSnapType = "";
+      }, { passive: true });
+
+      setActive(0);
+      if ("IntersectionObserver" in window) {
+        visible = false;
+        new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          if (visible) schedule(dwellFor(index));
+        }, { threshold: 0.35 }).observe(root);
+      } else {
+        schedule(dwellFor(0));
+      }
+    })();
   </script>
 </body>
 </html>
