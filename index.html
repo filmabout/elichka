@@ -179,6 +179,14 @@
       text-wrap: pretty;
     }
     .letter p:last-child { margin-bottom: 0; }
+    .letter > p:first-child::first-letter {
+  float: left;
+  margin: .04em .12em 0 0;
+  color: var(--copper);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 3.2em;
+  line-height: .78;
+}
     .letter .closing {
       margin: 2.1em 0 0;
       color: #855b4b;
